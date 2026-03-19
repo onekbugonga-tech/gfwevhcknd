@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boss Gang Entertainment</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@300;400;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#D4A017;--gold-light:#F5C842;--black:#0a0a0a;--dark:#111;--dark2:#181818;
+  --dark3:#1e1e1e;--gray:#888;--text:#e0e0e0;--border:rgba(212,160,23,0.2);--ph:80px;
+  --red:#e03030;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:var(--text);font-family:'Barlow',sans-serif;overflow-x:hidden;padding-bottom:var(--ph)}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#111}::-webkit-scrollbar-thumb{background:var(--gold)}
+
+/* ══ SPLASH SCREEN ══ */
+#splash{position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;transition:opacity .6s,transform .6s}
+#splash.hide{opacity:0;pointer-events:none;transform:scale(1.04)}
+.splash-logo{display:flex;flex-direction:column;align-items:center;gap:0;animation:splashIn .9s .2s both}
+.splash-icon{width:80px;height:80px;background:var(--gold);display:flex;align-items:center;justify-content:center;margin-bottom:20px;animation:splashPulse 2s ease infinite}
+.splash-title{font-family:'Bebas Neue',cursive;font-size:72px;color:#fff;letter-spacing:6px;line-height:1}
+.splash-sub{font-family:'Bebas Neue',cursive;font-size:32px;color:var(--gold);letter-spacing:10px;margin-top:4px}
+.splash-tagline{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:6px;color:rgba(255,255,255,.3);text-transform:uppercase;margin-top:20px}
+.splash-bar{width:180px;height:2px;background:rgba(255,255,255,.08);margin-top:40px;overflow:hidden;border-radius:1px}
+.splash-fill{height:100%;background:var(--gold);width:0%;animation:splashLoad 1.8s .4s forwards}
+@keyframes splashIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes splashPulse{0%,100%{box-shadow:0 0 0 0 rgba(212,160,23,.4)}50%{box-shadow:0 0 0 16px rgba(212,160,23,0)}}
+@keyframes splashLoad{0%{width:0%}60%{width:80%}100%{width:100%}}
+
+/* ══ AUTH MODAL ══ */
+#authOverlay{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:20px}
+#authOverlay.open{display:flex}
+.auth-box{background:var(--dark2);border:1px solid var(--border);width:100%;max-width:440px;padding:40px;position:relative;animation:fadeUp .4s both}
+.auth-close{position:absolute;top:16px;right:16px;background:none;border:none;color:var(--gray);cursor:pointer;font-size:20px;transition:color .2s;line-height:1}
+.auth-close:hover{color:#fff}
+.auth-logo{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.auth-logo-icon{width:38px;height:38px;background:var(--gold);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.auth-logo-text .t1{font-family:'Bebas Neue',cursive;font-size:18px;color:#fff;letter-spacing:2px}
+.auth-logo-text .t2{font-family:'Bebas Neue',cursive;font-size:12px;color:var(--gold);letter-spacing:3px}
+.auth-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:28px}
+.auth-tab{flex:1;background:none;border:none;color:var(--gray);font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:10px;cursor:pointer;transition:all .2s;border-bottom:2px solid transparent;margin-bottom:-1px}
+.auth-tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.auth-form{display:none;flex-direction:column;gap:14px}
+.auth-form.active{display:flex}
+.af-label{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gray);margin-bottom:4px}
+.af-input{background:var(--dark);border:1px solid rgba(255,255,255,.08);color:#fff;font-family:'Barlow',sans-serif;font-size:14px;padding:12px 14px;outline:none;width:100%;transition:border-color .2s}
+.af-input:focus{border-color:var(--gold)}
+.af-input::placeholder{color:rgba(255,255,255,.2)}
+.role-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.role-btn{background:var(--dark);border:1px solid rgba(255,255,255,.08);color:var(--gray);font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:14px 10px;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:6px}
+.role-btn.selected{border-color:var(--gold);color:var(--gold);background:rgba(212,160,23,.08)}
+.role-btn svg{opacity:.6;transition:opacity .2s}
+.role-btn.selected svg{opacity:1}
+.auth-submit{background:var(--gold);color:#000;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:4px;text-transform:uppercase;padding:15px;border:none;cursor:pointer;transition:all .2s;width:100%;margin-top:4px}
+.auth-submit:hover{background:var(--gold-light)}
+.auth-err{font-size:12px;color:var(--red);font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;display:none;padding:8px 12px;background:rgba(224,48,48,.08);border:1px solid rgba(224,48,48,.3)}
+.auth-switch{font-size:12px;color:var(--gray);text-align:center;margin-top:6px}
+.auth-switch button{background:none;border:none;color:var(--gold);font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:1px;cursor:pointer;text-decoration:underline}
+.af-divider{display:flex;align-items:center;gap:10px;color:var(--gray);font-size:11px;font-family:'Barlow Condensed',sans-serif;letter-spacing:2px}
+.af-divider::before,.af-divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.08)}
+
+/* ══ NAV ══ */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:60px;background:rgba(10,10,10,.96);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.nav-logo{display:flex;align-items:center;gap:10px;cursor:pointer;text-decoration:none}
+.nav-logo-icon{width:32px;height:32px;background:var(--gold);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.nav-logo-text .n1{font-family:'Bebas Neue',cursive;font-size:18px;color:#fff;letter-spacing:2px;line-height:1}
+.nav-logo-text .n2{font-family:'Bebas Neue',cursive;font-size:11px;color:var(--gold);letter-spacing:3px;line-height:1}
+.nav-links{display:flex;gap:26px;list-style:none}
+.nav-links a{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--text);text-decoration:none;transition:color .2s;padding-bottom:2px;border-bottom:2px solid transparent}
+.nav-links a:hover,.nav-links a.active{color:var(--gold);border-bottom-color:var(--gold)}
+.nav-right{display:flex;align-items:center;gap:10px}
+/* Guest nav */
+.nav-guest{display:flex;gap:8px}
+.btn-login{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text);background:none;border:1px solid var(--border);padding:6px 16px;cursor:pointer;transition:all .2s}
+.btn-login:hover{border-color:var(--gold);color:var(--gold)}
+.btn-signup{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#000;background:var(--gold);border:none;padding:7px 16px;cursor:pointer;transition:all .2s}
+.btn-signup:hover{background:var(--gold-light)}
+/* User nav */
+.nav-user-wrap{display:flex;align-items:center;gap:10px}
+.nav-avatar{width:32px;height:32px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',cursive;font-size:16px;color:#000;cursor:pointer;border:2px solid transparent;transition:border-color .2s;flex-shrink:0}
+.nav-avatar:hover{border-color:var(--gold-light)}
+.nav-uname{font-family:'Barlow Condensed',sans-serif;font-size:12px;color:var(--text);letter-spacing:1px;cursor:pointer}
+.nav-badge{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;background:var(--gold);color:#000;padding:2px 7px}
+.btn-dash{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);background:none;border:1px solid var(--gold);padding:6px 14px;cursor:pointer;transition:all .2s}
+.btn-dash:hover{background:rgba(212,160,23,.1)}
+.btn-logout{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gray);background:none;border:1px solid rgba(255,255,255,.1);padding:6px 12px;cursor:pointer;transition:all .2s}
+.btn-logout:hover{border-color:var(--red);color:var(--red)}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px}
+.hamburger span{display:block;width:24px;height:2px;background:#fff;transition:all .3s}
+.hamburger.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+.mob-menu{display:none;position:fixed;top:60px;left:0;right:0;background:rgba(10,10,10,.98);z-index:199;border-bottom:1px solid var(--border);flex-direction:column;padding:16px 0}
+.mob-menu.open{display:flex}
+.mob-menu a{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--text);text-decoration:none;padding:13px 40px;border-bottom:1px solid rgba(255,255,255,.04);transition:color .2s}
+.mob-menu a:hover{color:var(--gold)}
+.mob-menu-btns{display:flex;gap:10px;padding:16px 40px;border-top:1px solid var(--border)}
+
+/* ══ ARTIST DASHBOARD ══ */
+#dashboard{display:none;padding-top:60px;min-height:100vh}
+#dashboard.open{display:block}
+.dash-hero{background:linear-gradient(135deg,#111 0%,#1a1000 100%);padding:50px 40px 40px;border-bottom:1px solid var(--border)}
+.dash-hero-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.dash-avatar-big{width:90px;height:90px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',cursive;font-size:38px;color:#000;flex-shrink:0;border:3px solid var(--gold-light)}
+.dash-info{}
+.dash-welcome{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:600;letter-spacing:4px;color:var(--gold);text-transform:uppercase;margin-bottom:4px}
+.dash-name{font-family:'Bebas Neue',cursive;font-size:44px;color:#fff;letter-spacing:3px;line-height:1}
+.dash-role-badge{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;background:var(--gold);color:#000;padding:3px 10px;margin-top:8px}
+.dash-stats{display:flex;gap:28px;margin-left:auto;flex-wrap:wrap}
+.ds{text-align:center;min-width:70px}
+.ds-n{font-family:'Bebas Neue',cursive;font-size:32px;color:var(--gold);letter-spacing:2px;line-height:1}
+.ds-l{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:2px;color:var(--gray);text-transform:uppercase;margin-top:2px}
+.dash-body{max-width:1100px;margin:0 auto;padding:40px}
+.dash-section{margin-bottom:50px}
+.dash-sec-title{font-family:'Bebas Neue',cursive;font-size:28px;color:#fff;letter-spacing:3px;margin-bottom:20px;display:flex;align-items:center;gap:12px}
+.dash-sec-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.dash-quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:40px}
+.dq{background:var(--dark2);border:1px solid var(--border);padding:22px;cursor:pointer;transition:all .3s;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.dq:hover{border-color:var(--gold);transform:translateY(-3px)}
+.dq-icon{width:36px;height:36px;background:rgba(212,160,23,.12);display:flex;align-items:center;justify-content:center}
+.dq-label{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#fff}
+.dq-desc{font-size:11px;color:var(--gray);line-height:1.5}
+/* My tracks table */
+.my-tracks{background:var(--dark2);border:1px solid var(--border);overflow:hidden}
+.mt-header{display:grid;grid-template-columns:30px 1fr 140px 100px 80px;gap:12px;padding:12px 20px;border-bottom:1px solid var(--border);font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:3px;color:var(--gray);text-transform:uppercase}
+.mt-row{display:grid;grid-template-columns:30px 1fr 140px 100px 80px;gap:12px;padding:13px 20px;border-bottom:1px solid rgba(255,255,255,.04);align-items:center;transition:background .2s;cursor:pointer}
+.mt-row:last-child{border-bottom:none}
+.mt-row:hover{background:rgba(255,255,255,.03)}
+.mt-num{font-family:'Barlow Condensed',sans-serif;font-size:13px;color:var(--gray)}
+.mt-info{}
+.mt-title{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:#fff;letter-spacing:1px}
+.mt-artist{font-size:11px;color:var(--gold);margin-top:1px}
+.mt-genre{font-family:'Barlow Condensed',sans-serif;font-size:11px;color:var(--gray);letter-spacing:1px;text-transform:uppercase}
+.mt-status{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:3px 8px;background:rgba(212,160,23,.12);color:var(--gold);border:1px solid var(--gold);display:inline-block}
+.mt-actions{display:flex;gap:6px}
+.mt-btn{background:none;border:1px solid var(--border);color:var(--gray);font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:5px 8px;cursor:pointer;transition:all .2s}
+.mt-btn:hover{border-color:var(--gold);color:var(--gold)}
+.mt-btn.del:hover{border-color:var(--red);color:var(--red)}
+.dash-empty{text-align:center;padding:50px 20px;color:var(--gray);font-family:'Barlow Condensed',sans-serif;font-size:14px;letter-spacing:2px;text-transform:uppercase}
+.dash-back{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gold);background:none;border:1px solid var(--gold);padding:9px 20px;cursor:pointer;transition:all .2s;margin-bottom:30px;display:inline-flex;align-items:center;gap:8px}
+.dash-back:hover{background:rgba(212,160,23,.1)}
+/* Upload form in dashboard */
+.dash-upload-form{background:var(--dark2);border:1px solid var(--border);padding:28px;display:none}
+.dash-upload-form.open{display:block}
+
+/* ══ HERO ══ */
+#home{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;padding-top:60px}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 30% 50%,rgba(180,20,20,.3) 0%,transparent 65%),radial-gradient(ellipse 50% 70% at 72% 40%,rgba(180,120,0,.2) 0%,transparent 60%),#0a0a0a}
+.hero-grain{position:absolute;inset:0;opacity:.04;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:200px}
+.hero-content{position:relative;text-align:center;z-index:2;padding:0 20px;max-width:900px}
+.hero-eyebrow{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:600;letter-spacing:6px;color:var(--gold);text-transform:uppercase;margin-bottom:18px;opacity:0;animation:fadeUp .8s .3s forwards}
+.hero-title{font-family:'Bebas Neue',cursive;line-height:.88;letter-spacing:4px}
+.l1{display:block;font-size:clamp(88px,16vw,168px);color:#fff;opacity:0;animation:fadeUp .8s .4s forwards}
+.l2{display:block;font-size:clamp(88px,16vw,168px);color:#fff;opacity:0;animation:fadeUp .8s .5s forwards}
+.l3{display:block;font-size:clamp(36px,7vw,76px);color:var(--gold);letter-spacing:8px;opacity:0;animation:fadeUp .8s .6s forwards}
+.hero-sub{margin:22px auto 0;font-size:14px;color:rgba(255,255,255,.5);max-width:460px;line-height:1.7;opacity:0;animation:fadeUp .8s .8s forwards}
+.hero-btns{display:flex;gap:14px;justify-content:center;margin-top:34px;flex-wrap:wrap;opacity:0;animation:fadeUp .8s 1s forwards}
+.btn-p{background:var(--gold);color:#000;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:14px 32px;border:none;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-block}
+.btn-p:hover{background:var(--gold-light);transform:translateY(-2px)}
+.btn-o{background:transparent;color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:14px 32px;border:1px solid rgba(255,255,255,.35);cursor:pointer;transition:all .2s;text-decoration:none;display:inline-block}
+.btn-o:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-2px)}
+.hero-stats{display:flex;gap:40px;justify-content:center;margin-top:56px;flex-wrap:wrap;opacity:0;animation:fadeUp .8s 1.2s forwards}
+.stat{text-align:center}
+.stat-num{font-family:'Bebas Neue',cursive;font-size:42px;color:var(--gold);letter-spacing:2px;line-height:1}
+.stat-lbl{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:3px;color:var(--gray);text-transform:uppercase;margin-top:3px}
+.scroll-cue{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:2;opacity:0;animation:fadeIn 1s 1.8s forwards}
+.scroll-cue span{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:4px;color:rgba(255,255,255,.3);text-transform:uppercase}
+.scroll-line{width:1px;height:34px;background:linear-gradient(to bottom,var(--gold),transparent);animation:scrollPulse 2s 2s infinite}
+
+/* ══ SECTION HEADER ══ */
+.sh{text-align:center;margin-bottom:52px}
+.se{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:600;letter-spacing:6px;color:var(--gold);text-transform:uppercase;margin-bottom:10px}
+.st{font-family:'Bebas Neue',cursive;font-size:clamp(50px,8vw,90px);color:#fff;letter-spacing:4px;line-height:1}
+.sr{width:46px;height:3px;background:var(--gold);margin:12px auto 0}
+
+/* ══ ARTISTS ══ */
+#artists{padding:100px 40px;background:var(--dark)}
+.ag{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:2px}
+.ac{position:relative;aspect-ratio:3/4;background:var(--dark2);overflow:hidden;cursor:pointer}
+.ac::before{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.95) 38%,rgba(0,0,0,.12) 100%);z-index:1}
+.ac-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#181818,#242424);transition:transform .6s}
+.ac:hover .ac-ph{transform:scale(1.05)}
+.ph-icon{width:70px;height:70px;opacity:.18}
+.ag-tag{position:absolute;top:16px;right:16px;z-index:2;background:var(--gold);color:#000;font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:4px 9px}
+.ai{position:absolute;bottom:0;left:0;right:0;z-index:2;padding:22px 20px 20px}
+.an{font-family:'Bebas Neue',cursive;font-size:28px;color:#fff;letter-spacing:3px;line-height:1}
+.ab{font-size:12px;color:rgba(255,255,255,.42);margin-top:5px;font-style:italic}
+.as-wrap{display:flex;justify-content:space-between;align-items:center;margin-top:11px}
+.as{display:flex;gap:9px}
+.sb{width:29px;height:29px;border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;text-decoration:none;color:rgba(255,255,255,.42)}
+.sb:hover{border-color:var(--gold);background:rgba(212,160,23,.12);color:var(--gold)}
+.artist-owns-badge{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;background:var(--gold);color:#000;padding:2px 7px}
+
+/* ══ MUSIC ══ */
+#music{padding:100px 40px;background:var(--black)}
+.mf{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:36px}
+.fb{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;background:none;border:1px solid var(--border);color:var(--gray);padding:7px 16px;cursor:pointer;transition:all .2s}
+.fb:hover,.fb.active{border-color:var(--gold);color:var(--gold);background:rgba(212,160,23,.08)}
+.mg{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px}
+.tc{background:var(--dark2);border:1px solid var(--border);overflow:hidden;transition:border-color .3s,transform .3s;cursor:pointer}
+.tc:hover{border-color:var(--gold);transform:translateY(-4px)}
+.tc.hidden{display:none}
+.tco{aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.po{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .3s;z-index:2}
+.tc:hover .po{opacity:1}
+.pbc{width:50px;height:50px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center}
+.tm{padding:13px}
+.tt{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:#fff;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ta{font-size:12px;color:var(--gold);margin-top:2px}
+.tg{font-size:10px;color:var(--gray);margin-top:2px;letter-spacing:1px;text-transform:uppercase}
+.tac{display:flex;gap:6px;margin-top:9px;padding-top:9px;border-top:1px solid var(--border)}
+.tb{flex:1;background:none;border:1px solid var(--border);color:var(--gray);font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:7px 4px;cursor:pointer;transition:all .2s}
+.tb:hover{border-color:var(--gold);color:var(--gold)}
+.tb.pp{background:var(--gold);border-color:var(--gold);color:#000;font-weight:700}
+.tb.pp:hover{background:var(--gold-light)}
+.tb.playing{background:rgba(212,160,23,.18);border-color:var(--gold);color:var(--gold)}
+
+/* ══ STEMS ══ */
+#stems{padding:100px 40px;background:var(--dark)}
+.sg{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px}
+.sc2{background:var(--black);border:1px solid var(--border);padding:24px;transition:border-color .3s,transform .3s}
+.sc2:hover{border-color:var(--gold);transform:translateY(-3px)}
+.sh2{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;gap:8px}
+.stitle{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;color:#fff;letter-spacing:1px}
+.stag{background:rgba(212,160,23,.1);border:1px solid var(--gold);color:var(--gold);font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:3px 9px;white-space:nowrap;flex-shrink:0}
+.sm2{display:flex;gap:16px;margin-bottom:12px;flex-wrap:wrap}
+.ss{display:flex;flex-direction:column;gap:2px}
+.ssl{font-size:10px;letter-spacing:2px;color:var(--gray);text-transform:uppercase}
+.ssv{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;color:#fff}
+.sd{font-size:12px;color:rgba(255,255,255,.38);line-height:1.6;margin-bottom:14px}
+.swf{height:28px;display:flex;align-items:center;gap:2px;margin-bottom:14px}
+.wb{flex:1;background:var(--gold);opacity:.28;border-radius:1px}
+.btn-dl{width:100%;background:var(--gold);color:#000;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:13px;border:none;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-dl:hover{background:var(--gold-light)}
+.btn-dl.locked{background:rgba(212,160,23,.08);color:var(--gold);border:1px solid var(--gold)}
+.btn-dl.locked:hover{background:rgba(212,160,23,.18)}
+
+/* ══ CONTACT ══ */
+#contact{padding:100px 40px;background:var(--black)}
+.cw{max-width:660px;margin:0 auto}
+.ct{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:34px;justify-content:center}
+.ctag{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gray);border:1px solid var(--border);padding:6px 14px;cursor:pointer;transition:all .2s;background:none}
+.ctag:hover,.ctag.active{border-color:var(--gold);color:var(--gold);background:rgba(212,160,23,.08)}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:13px}
+.fgrp{display:flex;flex-direction:column;gap:5px}
+.fgrp.full{grid-column:span 2}
+.fl{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gray)}
+.fl .r{color:var(--gold)}
+.fi,.ft{background:var(--dark2);border:1px solid rgba(255,255,255,.07);color:#fff;font-family:'Barlow',sans-serif;font-size:14px;padding:12px 14px;transition:border-color .2s;outline:none;resize:none;width:100%}
+.fi:focus,.ft:focus{border-color:var(--gold)}
+.fi::placeholder,.ft::placeholder{color:rgba(255,255,255,.18)}
+.ft{height:108px}
+.btn-send{width:100%;background:var(--gold);color:#000;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:4px;text-transform:uppercase;padding:16px;border:none;cursor:pointer;transition:all .2s;margin-top:13px;display:flex;align-items:center;justify-content:center;gap:10px}
+.btn-send:hover{background:var(--gold-light)}
+.fsuc{display:none;text-align:center;padding:30px;border:1px solid var(--gold);background:rgba(212,160,23,.05)}
+.fsuc h3{font-family:'Bebas Neue',cursive;font-size:32px;color:var(--gold);letter-spacing:3px;margin-bottom:8px}
+.fsuc p{color:var(--gray);font-size:14px}
+
+/* ══ UPLOAD ══ */
+#upload{padding:100px 40px;background:var(--dark)}
+.uw{max-width:640px;margin:0 auto}
+.utabs{display:flex;border:1px solid var(--border);overflow:hidden;margin-bottom:26px}
+.utab{flex:1;background:none;border:none;color:var(--gray);font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:12px 8px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:7px;border-right:1px solid var(--border)}
+.utab:last-child{border-right:none}
+.utab.active{background:var(--gold);color:#000}
+.utab:not(.active):hover{background:rgba(212,160,23,.08);color:var(--gold)}
+.uf2{background:var(--black);border:1px solid var(--border);padding:26px;display:none}
+.uf2.active{display:block}
+.ufield{display:flex;flex-direction:column;gap:5px;margin-bottom:15px}
+.ull{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gray)}
+.ull .r{color:var(--gold)}
+.ui,.uta{background:var(--dark2);border:1px solid rgba(255,255,255,.07);color:#fff;font-family:'Barlow',sans-serif;font-size:14px;padding:11px 13px;transition:border-color .2s;outline:none;resize:none;width:100%}
+.ui:focus,.uta:focus{border-color:var(--gold)}
+.ui::placeholder{color:rgba(255,255,255,.18)}
+.uta{height:78px}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:15px}
+.fub{display:flex;align-items:center;gap:9px;background:var(--dark2);border:1px dashed rgba(255,255,255,.11);color:var(--gray);font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:2px;padding:11px 13px;cursor:pointer;transition:all .2s;width:100%}
+.fub:hover{border-color:var(--gold);color:var(--gold)}
+.fub input{display:none}
+.cr{display:flex;align-items:center;gap:9px;margin-bottom:18px;cursor:pointer}
+.cr input{accent-color:var(--gold);width:15px;height:15px;cursor:pointer}
+.cr label{font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:1px;color:var(--text);cursor:pointer}
+.bua{width:100%;background:var(--gold);color:#000;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:15px;border:none;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.bua:hover{background:var(--gold-light)}
+.usuc{display:none;text-align:center;padding:18px;background:rgba(212,160,23,.06);border:1px solid var(--gold);margin-top:14px}
+.usuc p{font-family:'Barlow Condensed',sans-serif;font-size:14px;letter-spacing:2px;color:var(--gold);text-transform:uppercase}
+.upload-lock{text-align:center;padding:50px 20px;border:1px dashed var(--border)}
+.upload-lock p{font-family:'Barlow Condensed',sans-serif;font-size:14px;letter-spacing:2px;color:var(--gray);text-transform:uppercase;margin-bottom:16px}
+
+/* ══ PLAYER ══ */
+#player{position:fixed;bottom:0;left:0;right:0;z-index:300;height:var(--ph);background:rgba(8,8,8,.97);backdrop-filter:blur(20px);border-top:1px solid var(--border);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 24px;gap:16px;transform:translateY(100%);transition:transform .4s cubic-bezier(.16,1,.3,1)}
+#player.visible{transform:translateY(0)}
+.pi{display:flex;align-items:center;gap:13px;min-width:0}
+.pc{width:46px;height:46px;flex-shrink:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pc img{width:46px;height:46px;object-fit:cover}
+.ptn{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:#fff;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.pan{font-size:11px;color:var(--gold);margin-top:1px}
+.pctrl{display:flex;align-items:center;flex-direction:column;gap:8px}
+.pbtns{display:flex;align-items:center;gap:14px}
+.cb{background:none;border:none;color:rgba(255,255,255,.55);cursor:pointer;padding:4px;transition:color .2s;display:flex;align-items:center}
+.cb:hover{color:#fff}
+.cb.pp2{width:36px;height:36px;border-radius:50%;background:var(--gold);color:#000;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.cb.pp2:hover{background:var(--gold-light);transform:scale(1.06)}
+.pw{display:flex;align-items:center;gap:9px;width:260px}
+.tl{font-family:'Barlow Condensed',sans-serif;font-size:11px;color:var(--gray);min-width:33px}
+.pb{flex:1;height:3px;background:rgba(255,255,255,.1);cursor:pointer;position:relative;border-radius:2px}
+.pf{height:100%;background:var(--gold);border-radius:2px;width:0%;transition:width .1s linear;pointer-events:none}
+.pr2{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.vw{display:flex;align-items:center;gap:7px}
+.vs{-webkit-appearance:none;appearance:none;width:80px;height:3px;background:rgba(255,255,255,.14);outline:none;border-radius:2px;cursor:pointer}
+.vs::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;background:var(--gold);cursor:pointer}
+.pqc{font-family:'Barlow Condensed',sans-serif;font-size:11px;color:var(--gray);letter-spacing:1px;white-space:nowrap}
+
+/* ══ TOAST ══ */
+#toast{position:fixed;bottom:calc(var(--ph) + 14px);left:50%;transform:translateX(-50%) translateY(16px);background:var(--dark2);border:1px solid var(--gold);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:2px;padding:9px 18px;z-index:400;opacity:0;pointer-events:none;transition:all .3s;text-transform:uppercase;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ══ FOOTER ══ */
+footer{background:var(--black);border-top:1px solid var(--border);padding:48px 40px 26px}
+.ft2{display:flex;justify-content:space-between;align-items:flex-start;max-width:1200px;margin:0 auto 32px;flex-wrap:wrap;gap:28px}
+.fli{display:flex;align-items:center;gap:11px;margin-bottom:6px}
+.fi2{width:34px;height:34px;background:var(--gold);display:flex;align-items:center;justify-content:center}
+.fn{font-family:'Bebas Neue',cursive;font-size:18px;color:#fff;letter-spacing:2px}
+.fn span{color:var(--gold)}
+.ftag2{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:3px;color:var(--gray);text-transform:uppercase}
+.fnav{display:flex;gap:18px;list-style:none;flex-wrap:wrap}
+.fnav a{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gray);text-decoration:none;transition:color .2s}
+.fnav a:hover{color:var(--gold)}
+.fsoc{display:flex;gap:8px}
+.fb2{max-width:1200px;margin:0 auto;padding-top:18px;border-top:1px solid var(--border);text-align:center}
+.fb2 p{font-size:11px;color:rgba(255,255,255,.16);letter-spacing:1px}
+
+/* ══ ANIMATIONS ══ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scrollPulse{0%{opacity:0;transform:scaleY(0);transform-origin:top}50%{opacity:1;transform:scaleY(1)}100%{opacity:0;transform:scaleY(0);transform-origin:bottom}}
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .7s,transform .7s}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:900px){
+  nav{padding:0 18px}
+  .nav-links,.nav-right{display:none}
+  .hamburger{display:flex}
+  #home,#artists,#music,#stems,#contact,#upload,footer{padding-left:18px;padding-right:18px}
+  .fg{grid-template-columns:1fr}
+  .fgrp.full{grid-column:span 1}
+  .pw{width:170px}
+  .pr2{display:none}
+  #player{grid-template-columns:1fr auto}
+  .mt-header,.mt-row{grid-template-columns:30px 1fr 80px}
+  .mt-genre,.mt-status{display:none}
+  .dash-hero-inner{flex-direction:column;align-items:flex-start}
+  .dash-stats{margin-left:0}
+  .dash-body{padding:24px 18px}
+}
+@media(max-width:520px){
+  .hero-stats{gap:18px}
+  .stat-num{font-size:32px}
+  .pw{display:none}
+  #player{grid-template-columns:1fr auto}
+  .ag{grid-template-columns:1fr 1fr}
+  .mg{grid-template-columns:1fr 1fr}
+  .fr2{grid-template-columns:1fr}
+  .utab{font-size:9px;gap:4px;padding:10px 3px}
+  .ptn{max-width:120px}
+  .auth-box{padding:24px}
+}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-logo">
+    <div class="splash-icon">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+    </div>
+    <div class="splash-title">BOSS GANG</div>
+    <div class="splash-sub">ENTERTAINMENT</div>
+    <div class="splash-tagline">Independent Music Label · Est. 2024</div>
+    <div class="splash-bar"><div class="splash-fill"></div></div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div id="authOverlay">
+  <div class="auth-box">
+    <button class="auth-close" onclick="closeAuth()">✕</button>
+    <div class="auth-logo">
+      <div class="auth-logo-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      </div>
+      <div class="auth-logo-text"><div class="t1">BOSS GANG</div><div class="t2">ENTERTAINMENT</div></div>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="atLogin" onclick="switchAuth('login')">Sign In</button>
+      <button class="auth-tab" id="atSignup" onclick="switchAuth('signup')">Sign Up</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="auth-form active" id="afLogin">
+      <div><div class="af-label">Email</div><input type="email" class="af-input" id="lEmail" placeholder="you@example.com"></div>
+      <div><div class="af-label">Password</div><input type="password" class="af-input" id="lPass" placeholder="••••••••"></div>
+      <div class="auth-err" id="lErr"></div>
+      <button class="auth-submit" onclick="doLogin()">Sign In</button>
+      <div class="auth-switch">Don't have an account? <button onclick="switchAuth('signup')">Sign Up</button></div>
+    </div>
+
+    <!-- SIGNUP -->
+    <div class="auth-form" id="afSignup">
+      <div><div class="af-label">Full Name / Stage Name</div><input type="text" class="af-input" id="sName" placeholder="Your name or stage name"></div>
+      <div><div class="af-label">Email</div><input type="email" class="af-input" id="sEmail" placeholder="you@example.com"></div>
+      <div><div class="af-label">Password</div><input type="password" class="af-input" id="sPass" placeholder="Min 6 characters"></div>
+      <div>
+        <div class="af-label" style="margin-bottom:10px">I am a...</div>
+        <div class="role-pick">
+          <button class="role-btn selected" id="roleFan" onclick="pickRole('fan')">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            Fan
+          </button>
+          <button class="role-btn" id="roleArtist" onclick="pickRole('artist')">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            Artist
+          </button>
+        </div>
+      </div>
+      <div class="auth-err" id="sErr"></div>
+      <button class="auth-submit" onclick="doSignup()">Create Account</button>
+      <div class="auth-switch">Already have an account? <button onclick="switchAuth('login')">Sign In</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <a class="nav-logo" href="#home">
+    <div class="nav-logo-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+    </div>
+    <div class="nav-logo-text"><div class="n1">BOSS GANG</div><div class="n2">ENT</div></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#home" class="nl">Home</a></li>
+    <li><a href="#artists" class="nl">Artists</a></li>
+    <li><a href="#music" class="nl">Music</a></li>
+    <li><a href="#stems" class="nl">Stems</a></li>
+    <li><a href="#contact" class="nl">Contact</a></li>
+    <li><a href="#upload" class="nl" id="navUploadLink">Upload</a></li>
+  </ul>
+  <div class="nav-right" id="navRight">
+    <!-- Filled by JS -->
+  </div>
+  <div class="hamburger" id="hbg" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mob-menu" id="mobMenu">
+  <a href="#home" onclick="closeMenu()">Home</a>
+  <a href="#artists" onclick="closeMenu()">Artists</a>
+  <a href="#music" onclick="closeMenu()">Music</a>
+  <a href="#stems" onclick="closeMenu()">Stems</a>
+  <a href="#contact" onclick="closeMenu()">Contact</a>
+  <a href="#upload" onclick="closeMenu()">Upload</a>
+  <div class="mob-menu-btns" id="mobMenuBtns"></div>
+</div>
+
+<!-- MAIN SITE -->
+<div id="mainSite">
+
+<!-- HERO -->
+<section id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-grain"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">EST. 2024 · Independent Music Label</div>
+    <h1 class="hero-title">
+      <span class="l1">BOSS</span>
+      <span class="l2">GANG</span>
+      <span class="l3">ENTERTAINMENT</span>
+    </h1>
+    <p class="hero-sub">Where raw talent meets relentless ambition. Stream, download, and get your stems — straight from the gang.</p>
+    <div class="hero-btns">
+      <a href="#music" class="btn-p">Stream Now</a>
+      <a href="#stems" class="btn-o">Get Stems</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num" id="sTracks">0</div><div class="stat-lbl">Tracks</div></div>
+      <div class="stat"><div class="stat-num" id="sArtists">0</div><div class="stat-lbl">Artists</div></div>
+      <div class="stat"><div class="stat-num">10K+</div><div class="stat-lbl">Downloads</div></div>
+      <div class="stat"><div class="stat-num">∞</div><div class="stat-lbl">Vibes</div></div>
+    </div>
+  </div>
+  <div class="scroll-cue"><span>Scroll</span><div class="scroll-line"></div></div>
+</section>
+
+<!-- ARTISTS -->
+<section id="artists">
+  <div class="sh reveal"><div class="se">The Roster</div><h2 class="st">OUR ARTISTS</h2><div class="sr"></div></div>
+  <div class="ag reveal" id="artistsGrid"></div>
+</section>
+
+<!-- MUSIC -->
+<section id="music">
+  <div class="sh reveal"><div class="se">Library</div><h2 class="st">MUSIC</h2><div class="sr"></div></div>
+  <div class="mf reveal" id="musicFilter"></div>
+  <div class="mg reveal" id="musicGrid"></div>
+</section>
+
+<!-- STEMS -->
+<section id="stems">
+  <div class="sh reveal"><div class="se">Producer Kit</div><h2 class="st">STEMS</h2><div class="sr"></div></div>
+  <div class="sg reveal" id="stemsGrid"></div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="sh reveal"><div class="se">Get In Touch</div><h2 class="st">CONTACT</h2><div class="sr"></div></div>
+  <div class="cw reveal">
+    <div class="ct">
+      <button class="ctag active" onclick="setCtag(this)">Features &amp; Collabs</button>
+      <button class="ctag" onclick="setCtag(this)">Press &amp; Media</button>
+      <button class="ctag" onclick="setCtag(this)">Licensing &amp; Sync</button>
+      <button class="ctag" onclick="setCtag(this)">General Business</button>
+    </div>
+    <div id="cfWrap">
+      <div class="fg">
+        <div class="fgrp"><label class="fl">Your Name <span class="r">*</span></label><input type="text" class="fi" id="cN" placeholder="John Doe"></div>
+        <div class="fgrp"><label class="fl">Email <span class="r">*</span></label><input type="email" class="fi" id="cE" placeholder="you@example.com"></div>
+        <div class="fgrp full"><label class="fl">Subject <span class="r">*</span></label><input type="text" class="fi" id="cS" placeholder="Booking Inquiry, Feature Request..."></div>
+        <div class="fgrp full"><label class="fl">Message <span class="r">*</span></label><textarea class="ft" id="cM" placeholder="Tell us what's on your mind..."></textarea></div>
+      </div>
+      <button class="btn-send" onclick="submitContact()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22,2 15,22 11,13 2,9"/></svg>
+        Send Message
+      </button>
+    </div>
+    <div class="fsuc" id="cSuc"><h3>MESSAGE SENT ✓</h3><p>We'll get back to you within 24–48 hours.</p></div>
+  </div>
+</section>
+
+<!-- UPLOAD -->
+<section id="upload">
+  <div class="sh reveal"><div class="se">Admin Panel</div><h2 class="st">UPLOAD</h2><div class="sr"></div></div>
+  <div class="uw reveal" id="uploadSection"></div>
+</section>
+
+</div><!-- /mainSite -->
+
+<!-- ARTIST DASHBOARD -->
+<div id="dashboard">
+  <div class="dash-hero">
+    <div class="dash-hero-inner">
+      <div class="dash-avatar-big" id="dashAvatar">?</div>
+      <div class="dash-info">
+        <div class="dash-welcome">Welcome back</div>
+        <div class="dash-name" id="dashName">—</div>
+        <div class="dash-role-badge" id="dashRole">Artist</div>
+      </div>
+      <div class="dash-stats">
+        <div class="ds"><div class="ds-n" id="dashTrackCount">0</div><div class="ds-l">My Tracks</div></div>
+        <div class="ds"><div class="ds-n" id="dashPlays">0</div><div class="ds-l">Total Plays</div></div>
+        <div class="ds"><div class="ds-n" id="dashSaves">0</div><div class="ds-l">Saves</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="dash-body">
+    <button class="dash-back" onclick="closeDashboard()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      Back to Site
+    </button>
+
+    <!-- Quick Actions -->
+    <div class="dash-section">
+      <div class="dash-sec-title">Quick Actions</div>
+      <div class="dash-quick">
+        <div class="dq" onclick="showDashUpload()">
+          <div class="dq-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4A017" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+          <div class="dq-label">Upload Track</div>
+          <div class="dq-desc">Add new music to the library</div>
+        </div>
+        <div class="dq" onclick="document.getElementById('dashProfileForm').classList.toggle('open')">
+          <div class="dq-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4A017" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>
+          <div class="dq-label">Edit Profile</div>
+          <div class="dq-desc">Update your bio and links</div>
+        </div>
+        <div class="dq" onclick="window.location.hash='#music'">
+          <div class="dq-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4A017" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+          <div class="dq-label">Browse Music</div>
+          <div class="dq-desc">View the full library</div>
+        </div>
+        <div class="dq" onclick="doLogout()">
+          <div class="dq-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e03030" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16,17 21,12 16,7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div>
+          <div class="dq-label">Sign Out</div>
+          <div class="dq-desc">Log out of your account</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upload form inside dash -->
+    <div class="dash-upload-form" id="dashUploadForm">
+      <div class="dash-sec-title" style="margin-bottom:20px">Upload New Track</div>
+      <div class="ufield"><label class="ull">Track Title <span class="r">*</span></label><input type="text" class="ui" id="dTT" placeholder="Enter track title"></div>
+      <div class="ufield"><label class="ull">Genre</label><input type="text" class="ui" id="dTG" placeholder="e.g. Trap / R&B"></div>
+      <div class="ufield">
+        <label class="ull">Audio File (.MP3, .WAV)</label>
+        <label class="fub" id="dAL"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Choose file...</span><input type="file" accept=".mp3,.wav,audio/*" id="dAF" onchange="setFL('dAF','dAL')"></label>
+      </div>
+      <div class="ufield">
+        <label class="ull">Cover Art (Optional)</label>
+        <label class="fub" id="dCL"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Choose file...</span><input type="file" accept="image/*" id="dCF" onchange="setFL('dCF','dCL')"></label>
+      </div>
+      <button class="bua" onclick="dashUploadTrack()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Upload Track
+      </button>
+      <div class="usuc" id="dTSuc"><p>✓ Track Published!</p></div>
+    </div>
+
+    <!-- Edit Profile -->
+    <div class="dash-upload-form" id="dashProfileForm">
+      <div class="dash-sec-title" style="margin-bottom:20px">Edit Profile</div>
+      <div class="ufield"><label class="ull">Bio</label><textarea class="uta" id="dBio" placeholder="Tell fans about yourself..."></textarea></div>
+      <div class="ufield"><label class="ull">Genre</label><input type="text" class="ui" id="dGenre" placeholder="e.g. Trap / R&B"></div>
+      <div class="ufield"><label class="ull">Instagram URL</label><input type="url" class="ui" id="dIG" placeholder="https://instagram.com/..."></div>
+      <div class="ufield"><label class="ull">Twitter / X URL</label><input type="url" class="ui" id="dTW" placeholder="https://twitter.com/..."></div>
+      <div class="ufield"><label class="ull">SoundCloud URL</label><input type="url" class="ui" id="dSC" placeholder="https://soundcloud.com/..."></div>
+      <button class="bua" onclick="saveProfile()">Save Profile</button>
+      <div class="usuc" id="dPSuc"><p>✓ Profile Updated!</p></div>
+    </div>
+
+    <!-- My Tracks -->
+    <div class="dash-section">
+      <div class="dash-sec-title">My Tracks</div>
+      <div id="myTracksWrap"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PLAYER -->
+<div id="player">
+  <div class="pi">
+    <div class="pc" id="pCov">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D4A017" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+    </div>
+    <div>
+      <div class="ptn" id="pTrk">—</div>
+      <div class="pan" id="pArt">—</div>
+    </div>
+  </div>
+  <div class="pctrl">
+    <div class="pbtns">
+      <button class="cb" onclick="prevT()"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><polygon points="19,20 9,12 19,4"/><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2"/></svg></button>
+      <button class="cb pp2" id="ppBtn" onclick="togglePlay()">
+        <svg id="pI" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+        <svg id="paI" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+      </button>
+      <button class="cb" onclick="nextT()"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,4 15,12 5,20"/><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2"/></svg></button>
+    </div>
+    <div class="pw">
+      <span class="tl" id="curT">0:00</span>
+      <div class="pb" id="progBar" onclick="seekTo(event)"><div class="pf" id="progFill"></div></div>
+      <span class="tl" id="totT">0:00</span>
+    </div>
+  </div>
+  <div class="pr2">
+    <span class="pqc" id="qCnt"></span>
+    <div class="vw">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2"><polygon points="11,5 6,9 2,9 2,15 6,15 11,19"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      <input type="range" class="vs" min="0" max="1" step="0.02" value="0.8" oninput="setVol(this.value)">
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<footer>
+  <div class="ft2">
+    <div>
+      <div class="fli">
+        <div class="fi2"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+        <div><div class="fn">BOSS GANG <span>ENT</span></div><div class="ftag2">Independent Music Label · EST. 2024</div></div>
+      </div>
+    </div>
+    <ul class="fnav">
+      <li><a href="#home">Home</a></li><li><a href="#artists">Artists</a></li><li><a href="#music">Music</a></li>
+      <li><a href="#stems">Stems</a></li><li><a href="#contact">Contact</a></li><li><a href="#upload">Upload</a></li>
+    </ul>
+    <div class="fsoc">
+      <a href="#" class="sb"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+      <a href="#" class="sb"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg></a>
+    </div>
+  </div>
+  <div class="fb2"><p>© 2024 Boss Gang Entertainment. All rights reserved. All music and stems are protected.</p></div>
+</footer>
+
+<script>
+// ════════════════════════════════════════
+// DATA LAYER
+// ════════════════════════════════════════
+const KEY = 'bge_v3';
+const USERS_KEY = 'bge_users';
+
+const DEFAULT_DATA = {
+  tracks:[
+    {id:'t1',title:'DRIP SEASON',artist:'King Blaze',genre:'Trap / R&B',url:'',cover:'',color:'#5a1800',ownerId:''},
+    {id:'t2',title:'SOUL FIRE',artist:'Nyla Storm',genre:'Hip-Hop / Soul',url:'',cover:'',color:'#00204a',ownerId:''},
+    {id:'t3',title:'BLOCK TALK',artist:'Loud 44',genre:'Rap / Drill',url:'',cover:'',color:'#2a001a',ownerId:''},
+    {id:'t4',title:'COLD NIGHTS',artist:'King Blaze',genre:'Trap / R&B',url:'',cover:'',color:'#002018',ownerId:''},
+    {id:'t5',title:'FREQUENCY',artist:'Vizion',genre:'Boom Bap / Trap',url:'',cover:'',color:'#12123a',ownerId:''},
+    {id:'t6',title:'MIDNIGHT RUN',artist:'Nyla Storm',genre:'Hip-Hop / Soul',url:'',cover:'',color:'#280028',ownerId:''},
+    {id:'t7',title:'PAVEMENT',artist:'D-Kraze',genre:'Rap / Drill',url:'',cover:'',color:'#2a1400',ownerId:''},
+    {id:'t8',title:'VELVET',artist:'Skye Nova',genre:'R&B / Neo-Soul',url:'',cover:'',color:'#180028',ownerId:''},
+    {id:'t9',title:'NO FILTER',artist:'Loud 44',genre:'Rap / Drill',url:'',cover:'',color:'#280000',ownerId:''},
+    {id:'t10',title:'GOLDEN HOUR',artist:'Vizion',genre:'Boom Bap / Trap',url:'',cover:'',color:'#181200',ownerId:''},
+    {id:'t11',title:'STORM CHASER',artist:'Nyla Storm',genre:'Hip-Hop / Soul',url:'',cover:'',color:'#001822',ownerId:''},
+    {id:'t12',title:'RENEGADE',artist:'King Blaze',genre:'Trap / R&B',url:'',cover:'',color:'#200800',ownerId:''},
+  ],
+  artists:[
+    {id:'a1',name:'KING BLAZE',bio:'Trap meets soul. ATL raised, world trained.',genre:'Trap / R&B',ig:'#',tw:'#',sc:'#',ownerId:''},
+    {id:'a2',name:'NYLA STORM',bio:'Soulful bars and melodic fire. The queen of the gang.',genre:'Hip-Hop / Soul',ig:'#',tw:'#',sc:'#',ownerId:''},
+    {id:'a3',name:'LOUD 44',bio:'Street certified. Studio perfected.',genre:'Rap / Drill',ig:'#',tw:'#',sc:'#',ownerId:''},
+    {id:'a4',name:'VIZION',bio:'Producer turned rapper. Beats and bars from the same mind.',genre:'Boom Bap / Trap',ig:'#',tw:'#',sc:'#',ownerId:''},
+    {id:'a5',name:'SKYE NOVA',bio:'R&B princess with a razor-sharp pen.',genre:'R&B / Neo-Soul',ig:'#',tw:'#',sc:'#',ownerId:''},
+    {id:'a6',name:'D-KRAZE',bio:'High-energy, high-impact. The crowd goes crazy every time.',genre:'Rap / Drill',ig:'#',tw:'#',sc:'#',ownerId:''},
+  ],
+  stems:[
+    {id:'s1',title:'DRIP SEASON STEMS',bpm:'142',key:'F#m',files:8,desc:'Full stem pack — 808s, melody, hi-hats, percs, and vocal chops. Ready to flip.',free:true},
+    {id:'s2',title:'SOUL FIRE STEMS',bpm:'88',key:'Bbm',files:12,desc:'Premium soul pack — live keys, layered strings, drum breaks and bass lines.',free:false},
+    {id:'s3',title:'BLOCK TALK STEMS',bpm:'155',key:'Cm',files:6,desc:'Drill production stems with sliding bass, 808 patterns and ambient pads.',free:true},
+    {id:'s4',title:'FREQUENCY PACK',bpm:'93',key:'Am',files:10,desc:'Boom bap crate-digger pack. Dusty samples, clean drums, atmospheric layers.',free:false},
+    {id:'s5',title:'VELVET SESSIONS',bpm:'76',key:'Dbm',files:9,desc:'Neo-soul goodness — warm chords, live bass, breathy vocal chops.',free:true},
+    {id:'s6',title:'RENEGADE KIT',bpm:'148',key:'Gm',files:7,desc:'Hard-hitting trap construction kit. 808s bounce, hi-hats roll, percs knock.',free:false},
+  ]
+};
+
+function loadDB(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return JSON.parse(JSON.stringify(DEFAULT_DATA))}
+function saveDB(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+function loadUsers(){try{const r=localStorage.getItem(USERS_KEY);if(r)return JSON.parse(r)}catch(e){}return[]}
+function saveUsers(){try{localStorage.setItem(USERS_KEY,JSON.stringify(USERS))}catch(e){}}
+function loadSession(){try{const r=sessionStorage.getItem('bge_sess');if(r)return JSON.parse(r)}catch(e){}return null}
+function saveSession(u){try{sessionStorage.setItem('bge_sess',JSON.stringify(u))}catch(e){}}
+function clearSession(){try{sessionStorage.removeItem('bge_sess')}catch(e){}}
+
+let DB=loadDB();
+let USERS=loadUsers();
+let currentUser=loadSession();
+
+// ════════════════════════════════════════
+// AUTH
+// ════════════════════════════════════════
+let selectedRole='fan';
+
+function openAuth(tab='login'){
+  document.getElementById('authOverlay').classList.add('open');
+  switchAuth(tab);
+}
+function closeAuth(){document.getElementById('authOverlay').classList.remove('open')}
+
+function switchAuth(tab){
+  document.getElementById('atLogin').classList.toggle('active',tab==='login');
+  document.getElementById('atSignup').classList.toggle('active',tab==='signup');
+  document.getElementById('afLogin').classList.toggle('active',tab==='login');
+  document.getElementById('afSignup').classList.toggle('active',tab==='signup');
+  document.getElementById('lErr').style.display='none';
+  document.getElementById('sErr').style.display='none';
+}
+
+function pickRole(r){
+  selectedRole=r;
+  document.getElementById('roleFan').classList.toggle('selected',r==='fan');
+  document.getElementById('roleArtist').classList.toggle('selected',r==='artist');
+}
+
+function showErr(id,msg){const el=document.getElementById(id);el.textContent=msg;el.style.display='block'}
+
+function doLogin(){
+  const email=document.getElementById('lEmail').value.trim().toLowerCase();
+  const pass=document.getElementById('lPass').value;
+  if(!email||!pass){showErr('lErr','Please fill in all fields');return}
+  const user=USERS.find(u=>u.email===email&&u.password===pass);
+  if(!user){showErr('lErr','Invalid email or password');return}
+  currentUser=user;
+  saveSession(user);
+  closeAuth();
+  updateNav();
+  showToast(`Welcome back, ${user.name}! 🔥`);
+  if(user.role==='artist') setTimeout(openDashboard,400);
+}
+
+function doSignup(){
+  const name=document.getElementById('sName').value.trim();
+  const email=document.getElementById('sEmail').value.trim().toLowerCase();
+  const pass=document.getElementById('sPass').value;
+  if(!name||!email||!pass){showErr('sErr','Please fill in all fields');return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showErr('sErr','Enter a valid email');return}
+  if(pass.length<6){showErr('sErr','Password must be at least 6 characters');return}
+  if(USERS.find(u=>u.email===email)){showErr('sErr','An account with this email already exists');return}
+  const user={
+    id:'u'+Date.now(), name, email, password:pass, role:selectedRole,
+    bio:'', genre:'', ig:'', tw:'', sc:'',
+    plays:0, saves:0
+  };
+  USERS.push(user);
+  saveUsers();
+  // If artist, add to roster
+  if(selectedRole==='artist'){
+    DB.artists.push({id:'a'+Date.now(),name:name.toUpperCase(),bio:'',genre:'',ig:'#',tw:'#',sc:'#',ownerId:user.id});
+    saveDB();
+    renderArtists();
+  }
+  currentUser=user;
+  saveSession(user);
+  closeAuth();
+  updateNav();
+  showToast(`Welcome to Boss Gang, ${name}! 🎤`);
+  if(selectedRole==='artist') setTimeout(openDashboard,600);
+}
+
+function doLogout(){
+  clearSession();
+  currentUser=null;
+  updateNav();
+  closeDashboard();
+  showToast('Signed out. See you next time 👋');
+}
+
+// ════════════════════════════════════════
+// NAV STATE
+// ════════════════════════════════════════
+function updateNav(){
+  const nr=document.getElementById('navRight');
+  const mmb=document.getElementById('mobMenuBtns');
+  if(currentUser){
+    const initials=currentUser.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    const isArtist=currentUser.role==='artist';
+    nr.innerHTML=`
+      <div class="nav-user-wrap">
+        <div class="nav-avatar" onclick="${isArtist?'openDashboard()':'showToast(\"Fan portal coming soon!\")'}" title="${currentUser.name}">${initials}</div>
+        <span class="nav-uname" onclick="${isArtist?'openDashboard()':''}">${currentUser.name}</span>
+        ${isArtist?`<span class="nav-badge">ARTIST</span><button class="btn-dash" onclick="openDashboard()">Dashboard</button>`:`<span class="nav-badge" style="background:rgba(212,160,23,.2);color:var(--gold);border:1px solid var(--gold)">FAN</span>`}
+        <button class="btn-logout" onclick="doLogout()">Sign Out</button>
+      </div>`;
+    mmb.innerHTML=`<button class="btn-logout" style="flex:1" onclick="doLogout();closeMenu()">Sign Out</button>`;
+  } else {
+    nr.innerHTML=`
+      <div class="nav-guest">
+        <button class="btn-login" onclick="openAuth('login')">Sign In</button>
+        <button class="btn-signup" onclick="openAuth('signup')">Sign Up</button>
+      </div>`;
+    mmb.innerHTML=`
+      <button class="btn-login" style="flex:1" onclick="openAuth('login');closeMenu()">Sign In</button>
+      <button class="btn-signup" style="flex:1" onclick="openAuth('signup');closeMenu()">Sign Up</button>`;
+  }
+  renderUploadSection();
+}
+
+// ════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════
+function openDashboard(){
+  if(!currentUser)return openAuth('login');
+  document.getElementById('mainSite').style.display='none';
+  document.getElementById('dashboard').classList.add('open');
+  window.scrollTo(0,0);
+  populateDashboard();
+}
+function closeDashboard(){
+  document.getElementById('mainSite').style.display='block';
+  document.getElementById('dashboard').classList.remove('open');
+  document.getElementById('dashUploadForm').classList.remove('open');
+  document.getElementById('dashProfileForm').classList.remove('open');
+}
+function showDashUpload(){
+  document.getElementById('dashUploadForm').classList.add('open');
+  document.getElementById('dashProfileForm').classList.remove('open');
+  document.getElementById('dashUploadForm').scrollIntoView({behavior:'smooth'});
+}
+
+function populateDashboard(){
+  if(!currentUser)return;
+  const u=currentUser;
+  const initials=u.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('dashAvatar').textContent=initials;
+  document.getElementById('dashName').textContent=u.name.toUpperCase();
+  document.getElementById('dashRole').textContent=u.role.charAt(0).toUpperCase()+u.role.slice(1);
+  // Pre-fill profile fields
+  document.getElementById('dBio').value=u.bio||'';
+  document.getElementById('dGenre').value=u.genre||'';
+  document.getElementById('dIG').value=u.ig||'';
+  document.getElementById('dTW').value=u.tw||'';
+  document.getElementById('dSC').value=u.sc||'';
+  // My tracks
+  const myTracks=DB.tracks.filter(t=>t.ownerId===u.id);
+  document.getElementById('dashTrackCount').textContent=myTracks.length;
+  document.getElementById('dashPlays').textContent=u.plays||0;
+  document.getElementById('dashSaves').textContent=u.saves||0;
+  renderMyTracks(myTracks);
+}
+
+function renderMyTracks(tracks){
+  const wrap=document.getElementById('myTracksWrap');
+  if(!tracks.length){wrap.innerHTML='<div class="dash-empty">No tracks yet — upload your first track above!</div>';return}
+  wrap.innerHTML=`
+    <div class="my-tracks">
+      <div class="mt-header"><span>#</span><span>Track</span><span class="mt-genre-col">Genre</span><span class="mt-status-col">Status</span><span>Actions</span></div>
+      ${tracks.map((t,i)=>`
+      <div class="mt-row">
+        <span class="mt-num">${i+1}</span>
+        <div class="mt-info"><div class="mt-title">${t.title}</div><div class="mt-artist">${t.artist}</div></div>
+        <div class="mt-genre">${t.genre||'—'}</div>
+        <div><span class="mt-status">Live</span></div>
+        <div class="mt-actions">
+          <button class="mt-btn" onclick="playT('${t.id}')">▶ Play</button>
+          <button class="mt-btn del" onclick="deleteMyTrack('${t.id}')">✕ Del</button>
+        </div>
+      </div>`).join('')}
+    </div>`;
+}
+
+function deleteMyTrack(id){
+  DB.tracks=DB.tracks.filter(t=>!(t.id===id&&t.ownerId===currentUser.id));
+  saveDB();
+  renderTracks();
+  populateDashboard();
+  showToast('Track removed');
+}
+
+function saveProfile(){
+  if(!currentUser)return;
+  currentUser.bio=document.getElementById('dBio').value.trim();
+  currentUser.genre=document.getElementById('dGenre').value.trim();
+  currentUser.ig=document.getElementById('dIG').value.trim();
+  currentUser.tw=document.getElementById('dTW').value.trim();
+  currentUser.sc=document.getElementById('dSC').value.trim();
+  // Update in USERS array
+  const idx=USERS.findIndex(u=>u.id===currentUser.id);
+  if(idx>=0)USERS[idx]=currentUser;
+  saveUsers(); saveSession(currentUser);
+  // Update artist profile
+  const artist=DB.artists.find(a=>a.ownerId===currentUser.id);
+  if(artist){
+    artist.bio=currentUser.bio;
+    artist.genre=currentUser.genre||artist.genre;
+    artist.ig=currentUser.ig||'#';
+    artist.tw=currentUser.tw||'#';
+    artist.sc=currentUser.sc||'#';
+    saveDB();renderArtists();
+  }
+  document.getElementById('dPSuc').style.display='block';
+  setTimeout(()=>document.getElementById('dPSuc').style.display='none',3000);
+  showToast('Profile updated!');
+}
+
+function dashUploadTrack(){
+  if(!currentUser)return;
+  const title=document.getElementById('dTT').value.trim();
+  if(!title){showToast('Track title required');return}
+  const af=document.getElementById('dAF').files[0];
+  const url=af?URL.createObjectURL(af):'';
+  const cf=document.getElementById('dCF').files[0];
+  const cols=['#5a1800','#001a40','#2a0018','#001a10','#101030','#200008'];
+  const fin=(cover)=>{
+    const newT={id:'t'+Date.now(),title,artist:currentUser.name,genre:document.getElementById('dTG').value.trim()||'Unknown',url,cover,color:cols[Math.floor(Math.random()*cols.length)],ownerId:currentUser.id};
+    DB.tracks.unshift(newT);saveDB();renderTracks();
+    document.getElementById('dTT').value='';document.getElementById('dTG').value='';
+    document.querySelector('#dAL span').textContent='Choose file...';
+    document.querySelector('#dCL span').textContent='Choose file...';
+    document.getElementById('dTSuc').style.display='block';
+    setTimeout(()=>document.getElementById('dTSuc').style.display='none',3000);
+    showToast(`♫ "${title}" is now live!`);
+    populateDashboard();
+  };
+  if(cf){const r=new FileReader();r.onload=e=>fin(e.target.result);r.readAsDataURL(cf)}else fin('');
+}
+
+// ════════════════════════════════════════
+// RENDER FUNCTIONS
+// ════════════════════════════════════════
+const iIG=`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>`;
+const iTW=`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg>`;
+const iSC=`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>`;
+const ICONS=[
+  `<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>`,
+  `<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>`,
+  `<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>`,
+  `<polygon points="11,5 6,9 2,9 2,15 6,15 11,19"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>`,
+  `<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>`,
+  `<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/>`
+];
+function coverSVG(t){const n=parseInt((t.id||'0').replace(/\D/g,''))||0;return`<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#D4A017" stroke-width="1.2" style="position:relative;z-index:1;opacity:.42">${ICONS[n%ICONS.length]}</svg>`}
+
+function renderArtists(){
+  document.getElementById('artistsGrid').innerHTML=DB.artists.map(a=>{
+    const isOwn=currentUser&&currentUser.id===a.ownerId;
+    return`<div class="ac">
+      <div class="ac-ph"><svg class="ph-icon" viewBox="0 0 80 80" fill="none"><circle cx="40" cy="28" r="16" fill="#888"/><path d="M8 72C8 52 72 52 72 72" fill="#888"/></svg></div>
+      <div class="ag-tag">${a.genre||'Artist'}</div>
+      <div class="ai">
+        <div class="an">${a.name}</div>
+        <div class="ab">${a.bio||''}</div>
+        <div class="as-wrap">
+          <div class="as">
+            <a href="${a.ig||'#'}" class="sb">${iIG}</a>
+            <a href="${a.tw||'#'}" class="sb">${iTW}</a>
+            <a href="${a.sc||'#'}" class="sb">${iSC}</a>
+          </div>
+          ${isOwn?`<span class="artist-owns-badge">YOUR PAGE</span>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('sArtists').textContent=DB.artists.length;
+}
+
+let curFilter='all';
+function renderTracks(){
+  const genres=['All',...new Set(DB.tracks.map(t=>t.genre).filter(Boolean))];
+  document.getElementById('musicFilter').innerHTML=genres.map(g=>{
+    const v=g==='All'?'all':g;return`<button class="fb ${curFilter===v?'active':''}" onclick="filterT('${v}',this)">${g}</button>`;
+  }).join('');
+  document.getElementById('musicGrid').innerHTML=DB.tracks.map((t,i)=>{
+    const hide=curFilter!=='all'&&t.genre!==curFilter?'hidden':'';
+    const bg=t.cover?`url('${t.cover}') center/cover`:`linear-gradient(135deg,#141414,${t.color||'#2a2a2a'})`;
+    return`<div class="tc ${hide}" id="tc-${t.id}">
+      <div class="tco" style="background:${bg}">${!t.cover?coverSVG(t):''}
+        <div class="po"><div class="pbc" onclick="playT('${t.id}')"><svg width="16" height="16" viewBox="0 0 24 24" fill="#000"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+      </div>
+      <div class="tm">
+        <div class="tt">${t.title}</div>
+        <div class="ta">${t.artist}</div>
+        <div class="tg">${t.genre||''}</div>
+        <div class="tac">
+          <button class="tb pp" id="pb-${t.id}" onclick="playT('${t.id}')">▶ Play</button>
+          <button class="tb" onclick="saveT('${t.id}')">↓ Save</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('sTracks').textContent=DB.tracks.length;
+}
+function filterT(v,btn){
+  curFilter=v;
+  document.querySelectorAll('.fb').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  DB.tracks.forEach(t=>{const c=document.getElementById('tc-'+t.id);if(c)c.classList.toggle('hidden',v!=='all'&&t.genre!==v)});
+}
+
+function wave(n){const h=[.3,.5,.9,.6,1,.7,.85,.4,.6,.8,.5,.35,.7,1,.55,.4,.9,.5,.75,.3,.6,.7,1,.5,.45,.8,.6,.9,.35];return h.slice(0,n).map(v=>`<div class="wb" style="height:${Math.round(v*22)}px"></div>`).join('')}
+function renderStems(){
+  document.getElementById('stemsGrid').innerHTML=DB.stems.map(s=>`
+  <div class="sc2">
+    <div class="sh2"><div class="stitle">${s.title}</div><div class="stag">${s.free?'FREE':'$4.99'}</div></div>
+    <div class="sm2">
+      <div class="ss"><div class="ssl">BPM</div><div class="ssv">${s.bpm||'—'}</div></div>
+      <div class="ss"><div class="ssl">Key</div><div class="ssv">${s.key||'—'}</div></div>
+      <div class="ss"><div class="ssl">Files</div><div class="ssv">${s.files||'—'}</div></div>
+    </div>
+    <div class="swf">${wave(26)}</div>
+    <div class="sd">${s.desc||''}</div>
+    ${s.free?`<button class="btn-dl" onclick="showToast('Preparing download...')">↓ Download ZIP</button>`:`<button class="btn-dl locked" onclick="showToast('Checkout coming soon!')">🔒 Buy Stems — $4.99</button>`}
+  </div>`).join('');
+}
+
+function renderUploadSection(){
+  const wrap=document.getElementById('uploadSection');
+  if(!currentUser){
+    wrap.innerHTML=`<div class="upload-lock">
+      <p>Sign in to upload tracks and manage your content</p>
+      <button class="btn-p" onclick="openAuth('login')">Sign In</button>
+      &nbsp;&nbsp;
+      <button class="btn-o" onclick="openAuth('signup')">Sign Up as Artist</button>
+    </div>`;
+    return;
+  }
+  wrap.innerHTML=`
+  <div class="utabs">
+    <button class="utab active" onclick="switchTab2('track',this)">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Upload Track</button>
+    <button class="utab" onclick="switchTab2('artist',this)">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Add Artist</button>
+    <button class="utab" onclick="switchTab2('stems',this)">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7"/></svg>Stems</button>
+  </div>
+  <div id="tab2-track" class="uf2 active">
+    <div class="ufield"><label class="ull">Track Title <span class="r">*</span></label><input type="text" class="ui" id="uTT" placeholder="Title"></div>
+    <div class="ufield"><label class="ull">Artist Name <span class="r">*</span></label><input type="text" class="ui" id="uTA" placeholder="Artist" value="${currentUser.name}"></div>
+    <div class="ufield"><label class="ull">Genre</label><input type="text" class="ui" id="uTG" placeholder="e.g. Trap / R&B"></div>
+    <div class="ufield"><label class="ull">Audio File (.MP3, .WAV)</label>
+      <label class="fub" id="uAL"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Choose file...</span><input type="file" accept=".mp3,.wav,audio/*" id="uAF" onchange="setFL('uAF','uAL')"></label>
+    </div>
+    <div class="ufield"><label class="ull">Cover Art (Optional)</label>
+      <label class="fub" id="uCL"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Choose file...</span><input type="file" accept="image/*" id="uCF" onchange="setFL('uCF','uCL')"></label>
+    </div>
+    <div class="cr"><input type="checkbox" id="uFeat"><label for="uFeat">Mark as Featured Track</label></div>
+    <button class="bua" onclick="submitTrack()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Upload Track</button>
+    <div class="usuc" id="tSuc"><p>✓ Track Added!</p></div>
+  </div>
+  <div id="tab2-artist" class="uf2">
+    <div class="ufield"><label class="ull">Artist Name <span class="r">*</span></label><input type="text" class="ui" id="uAN" placeholder="Stage name"></div>
+    <div class="ufield"><label class="ull">Bio</label><textarea class="uta" id="uAB" placeholder="Short bio..."></textarea></div>
+    <div class="ufield"><label class="ull">Genre</label><input type="text" class="ui" id="uAG" placeholder="Genre"></div>
+    <div class="ufield"><label class="ull">Instagram URL</label><input type="url" class="ui" id="uAIG" placeholder="https://instagram.com/..."></div>
+    <div class="ufield"><label class="ull">Twitter / X URL</label><input type="url" class="ui" id="uATW" placeholder="https://twitter.com/..."></div>
+    <div class="ufield"><label class="ull">SoundCloud URL</label><input type="url" class="ui" id="uASC" placeholder="https://soundcloud.com/..."></div>
+    <button class="bua" onclick="submitArtist()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Add Artist</button>
+    <div class="usuc" id="aSuc"><p>✓ Artist Added!</p></div>
+  </div>
+  <div id="tab2-stems" class="uf2">
+    <div class="ufield"><label class="ull">Stem Pack Title <span class="r">*</span></label><input type="text" class="ui" id="uST" placeholder="Pack name"></div>
+    <div class="ufield"><label class="ull">Description</label><textarea class="uta" id="uSD" placeholder="Describe the pack..."></textarea></div>
+    <div class="fr2">
+      <div class="ufield" style="margin:0"><label class="ull">BPM</label><input type="number" class="ui" id="uSB" placeholder="140"></div>
+      <div class="ufield" style="margin:0"><label class="ull">Key</label><input type="text" class="ui" id="uSK" placeholder="Am"></div>
+    </div>
+    <div class="ufield"><label class="ull">Stems ZIP File</label>
+      <label class="fub" id="uZL"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Choose file...</span><input type="file" accept=".zip" id="uZF" onchange="setFL('uZF','uZL')"></label>
+    </div>
+    <div class="cr"><input type="checkbox" id="uFDL" checked><label for="uFDL">Free Download</label></div>
+    <button class="bua" onclick="submitStems()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Upload Stems</button>
+    <div class="usuc" id="sSuc"><p>✓ Stem Pack Added!</p></div>
+  </div>`;
+}
+
+function switchTab2(n,btn){
+  document.querySelectorAll('.uf2').forEach(f=>f.classList.remove('active'));
+  document.querySelectorAll('.utab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab2-'+n).classList.add('active');btn.classList.add('active');
+}
+
+// ════════════════════════════════════════
+// UPLOAD ACTIONS
+// ════════════════════════════════════════
+function setFL(inpId,lblId){const f=document.getElementById(inpId).files[0];if(f)document.querySelector('#'+lblId+' span').textContent=f.name}
+
+function submitTrack(){
+  const title=document.getElementById('uTT').value.trim(),artist=document.getElementById('uTA').value.trim();
+  if(!title||!artist){showToast('Title and artist required');return}
+  const af=document.getElementById('uAF').files[0];
+  const url=af?URL.createObjectURL(af):'';
+  const cf=document.getElementById('uCF').files[0];
+  const cols=['#5a1800','#001a40','#2a0018','#001a10','#101030','#200008'];
+  const fin=(cover)=>{
+    DB.tracks.unshift({id:'t'+Date.now(),title,artist,genre:document.getElementById('uTG').value.trim()||'Unknown',url,cover,color:cols[Math.floor(Math.random()*cols.length)],ownerId:currentUser?currentUser.id:''});
+    saveDB();renderTracks();
+    ['uTT','uTA','uTG'].forEach(x=>document.getElementById(x)&&(document.getElementById(x).value=''));
+    const tSuc=document.getElementById('tSuc');if(tSuc){tSuc.style.display='block';setTimeout(()=>tSuc.style.display='none',3000)}
+    showToast(`♫ "${title}" added!`);
+    if(currentUser){currentUser.plays=(currentUser.plays||0);saveSession(currentUser)}
+  };
+  if(cf){const r=new FileReader();r.onload=e=>fin(e.target.result);r.readAsDataURL(cf)}else fin('');
+}
+
+function submitArtist(){
+  const name=document.getElementById('uAN').value.trim();
+  if(!name){showToast('Artist name required');return}
+  DB.artists.push({id:'a'+Date.now(),name:name.toUpperCase(),bio:document.getElementById('uAB').value.trim(),genre:document.getElementById('uAG').value.trim()||'Hip-Hop',ig:document.getElementById('uAIG').value.trim()||'#',tw:document.getElementById('uATW').value.trim()||'#',sc:document.getElementById('uASC').value.trim()||'#',ownerId:currentUser?currentUser.id:''});
+  saveDB();renderArtists();
+  ['uAN','uAB','uAG','uAIG','uATW','uASC'].forEach(x=>document.getElementById(x)&&(document.getElementById(x).value=''));
+  const aSuc=document.getElementById('aSuc');if(aSuc){aSuc.style.display='block';setTimeout(()=>aSuc.style.display='none',3000)}
+  showToast(`🎤 ${name} added!`);
+}
+
+function submitStems(){
+  const title=document.getElementById('uST').value.trim();
+  if(!title){showToast('Title required');return}
+  DB.stems.push({id:'s'+Date.now(),title,desc:document.getElementById('uSD').value.trim(),bpm:document.getElementById('uSB').value.trim(),key:document.getElementById('uSK').value.trim(),files:6,free:document.getElementById('uFDL').checked});
+  saveDB();renderStems();
+  ['uST','uSD','uSB','uSK'].forEach(x=>document.getElementById(x)&&(document.getElementById(x).value=''));
+  const sSuc=document.getElementById('sSuc');if(sSuc){sSuc.style.display='block';setTimeout(()=>sSuc.style.display='none',3000)}
+  showToast(`📦 "${title}" added!`);
+}
+
+// ════════════════════════════════════════
+// PLAYER
+// ════════════════════════════════════════
+let aud=new Audio(),queue=[],qIdx=-1,playing=false,simIv=null;
+aud.volume=0.8;
+aud.addEventListener('timeupdate',()=>{if(!aud.duration)return;document.getElementById('progFill').style.width=(aud.currentTime/aud.duration*100)+'%';document.getElementById('curT').textContent=fmtT(aud.currentTime)});
+aud.addEventListener('loadedmetadata',()=>document.getElementById('totT').textContent=fmtT(aud.duration));
+aud.addEventListener('ended',nextT);
+aud.addEventListener('play',()=>setPState(true));
+aud.addEventListener('pause',()=>setPState(false));
+function setPState(p){playing=p;document.getElementById('pI').style.display=p?'none':'block';document.getElementById('paI').style.display=p?'block':'none'}
+function playT(id){
+  const tr=DB.tracks.find(t=>t.id===id);if(!tr)return;
+  queue=DB.tracks.filter(t=>{const c=document.getElementById('tc-'+t.id);return c&&!c.classList.contains('hidden')});
+  if(!queue.length)queue=[...DB.tracks];
+  qIdx=queue.findIndex(t=>t.id===id);
+  if(qIdx<0){queue.unshift(tr);qIdx=0}
+  loadPlay(tr);
+  // increment plays
+  if(currentUser){currentUser.plays=(currentUser.plays||0)+1;const idx=USERS.findIndex(u=>u.id===currentUser.id);if(idx>=0)USERS[idx]=currentUser;saveUsers();saveSession(currentUser)}
+}
+function loadPlay(tr){
+  clearInterval(simIv);
+  document.querySelectorAll('[id^="pb-"]').forEach(b=>{b.textContent='▶ Play';b.classList.remove('playing')});
+  document.getElementById('pTrk').textContent=tr.title;
+  document.getElementById('pArt').textContent=tr.artist;
+  const cov=document.getElementById('pCov');
+  if(tr.cover)cov.innerHTML=`<img src="${tr.cover}" style="width:46px;height:46px;object-fit:cover">`;
+  else{cov.innerHTML=`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D4A017" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;cov.style.background=`linear-gradient(135deg,${tr.color||'#1a1a1a'},#000)`}
+  document.getElementById('player').classList.add('visible');
+  if(tr.url){aud.src=tr.url;aud.play().catch(()=>simPlay(tr))}else{showToast('♫ '+tr.title+' — Upload audio for playback');setPState(true);simPlay(tr)}
+  const pb=document.getElementById('pb-'+tr.id);if(pb){pb.textContent='■ Playing';pb.classList.add('playing')}
+  updateQ();
+}
+function simPlay(tr){
+  clearInterval(simIv);let t=0,dur=180;
+  document.getElementById('totT').textContent=fmtT(dur);
+  simIv=setInterval(()=>{if(!playing)return;t+=0.5;if(t>=dur){clearInterval(simIv);nextT();return}document.getElementById('progFill').style.width=(t/dur*100)+'%';document.getElementById('curT').textContent=fmtT(t)},500);
+}
+function togglePlay(){if(qIdx<0)return;const tr=queue[qIdx];if(tr&&tr.url){playing?aud.pause():aud.play()}else{playing=!playing;if(playing)simPlay(tr);setPState(playing)}}
+function prevT(){if(!queue.length)return;qIdx=(qIdx-1+queue.length)%queue.length;loadPlay(queue[qIdx])}
+function nextT(){if(!queue.length)return;qIdx=(qIdx+1)%queue.length;loadPlay(queue[qIdx])}
+function seekTo(e){const b=document.getElementById('progBar');const p=e.offsetX/b.offsetWidth;if(queue[qIdx]?.url&&aud.duration)aud.currentTime=p*aud.duration}
+function setVol(v){aud.volume=parseFloat(v)}
+function updateQ(){document.getElementById('qCnt').textContent=queue.length?`${qIdx+1}/${queue.length}`:''}
+function fmtT(s){const m=Math.floor(s/60),sec=Math.floor(s%60);return`${m}:${sec.toString().padStart(2,'0')}`}
+function saveT(id){const t=DB.tracks.find(t=>t.id===id);if(currentUser){currentUser.saves=(currentUser.saves||0)+1;saveSession(currentUser)}showToast(t?`♫ ${t.title} saved!`:'Saved!')}
+
+// ════════════════════════════════════════
+// CONTACT
+// ════════════════════════════════════════
+let cTagActive='Features & Collabs';
+function setCtag(btn){document.querySelectorAll('.ctag').forEach(b=>b.classList.remove('active'));btn.classList.add('active');cTagActive=btn.textContent}
+function submitContact(){
+  const n=document.getElementById('cN').value.trim(),e=document.getElementById('cE').value.trim(),s=document.getElementById('cS').value.trim(),m=document.getElementById('cM').value.trim();
+  if(!n||!e||!s||!m){showToast('Please fill in all fields');return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){showToast('Please enter a valid email');return}
+  const msgs=JSON.parse(localStorage.getItem('bge_msgs')||'[]');
+  msgs.push({n,e,s,m,cat:cTagActive,ts:new Date().toISOString()});
+  localStorage.setItem('bge_msgs',JSON.stringify(msgs));
+  document.getElementById('cfWrap').style.display='none';
+  document.getElementById('cSuc').style.display='block';
+}
+
+// ════════════════════════════════════════
+// MISC UI
+// ════════════════════════════════════════
+function toggleMenu(){document.getElementById('hbg').classList.toggle('open');document.getElementById('mobMenu').classList.toggle('open')}
+function closeMenu(){document.getElementById('hbg').classList.remove('open');document.getElementById('mobMenu').classList.remove('open')}
+const SECS=['home','artists','music','stems','contact','upload'];
+window.addEventListener('scroll',()=>{let cur='';SECS.forEach(id=>{const el=document.getElementById(id);if(el&&window.scrollY>=el.offsetTop-80)cur=id});document.querySelectorAll('.nl').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur))},{passive:true});
+const ro=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');ro.unobserve(e.target)}})},{threshold:.07});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2800)}
+function animCount(el,target,suf=''){let n=0,step=Math.ceil(target/40);const iv=setInterval(()=>{n=Math.min(n+step,target);el.textContent=n+suf;if(n>=target)clearInterval(iv)},40)}
+document.getElementById('authOverlay').addEventListener('click',function(e){if(e.target===this)closeAuth()});
+
+// ════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════
+document.addEventListener('DOMContentLoaded',()=>{
+  // Splash
+  setTimeout(()=>document.getElementById('splash').classList.add('hide'),2200);
+  // Render
+  renderArtists();renderTracks();renderStems();updateNav();
+  // Counter animation
+  const so=new IntersectionObserver(es=>{if(es[0].isIntersecting){animCount(document.getElementById('sTracks'),DB.tracks.length,'+');animCount(document.getElementById('sArtists'),DB.artists.length);so.disconnect()}},{threshold:.4});
+  const hs=document.querySelector('.hero-stats');if(hs)so.observe(hs);
+  // If returning artist session, show dashboard
+  if(currentUser&&currentUser.role==='artist'){
+    setTimeout(()=>{},500);
+  }
+});
+</script>
+</body>
+</html>
